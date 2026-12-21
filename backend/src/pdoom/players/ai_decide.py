@@ -57,7 +57,7 @@ EXCLUDE_FROM_STATE = {"tic": True, "seed": True}
 API_PATH = "/api/2.0/ai-functions/ai-decide"
 BREAKER_FAILURES = 3  # consecutive transport failures before the REST path is skipped
 BREAKER_PAUSE_S = 60.0
-REST_TIMEOUT_S = 8.0  # one REST attempt, including retries
+REST_TIMEOUT_S = 3.0  # one REST attempt, including retries; it answers in about 50 ms
 SQL_TIMEOUT_S = 15.0
 
 log = logging.getLogger(__name__)
