@@ -18,10 +18,12 @@ import {
   type Route,
 } from "./types";
 
-/** Players that answer in milliseconds, so they can decide several times a second and steer. */
-const LOCAL_PLAYERS: PlayerType[] = ["rule_bot"];
-/** Players that answer in about a second and are asked again before the last answer is back:
- * decision calls allowed at once. Everyone else is asked one call at a time. */
+/** Players that answer in milliseconds, so the game runs in realtime and they decide several
+ * times a second. ai_decide is one of them: its REST endpoint answers in about 50 ms. */
+const REALTIME_PLAYERS: PlayerType[] = ["rule_bot", "ai_decide"];
+/** Players that are asked again before the last answer is back: decision calls allowed at once.
+ * ai_decide has a SQL backup that takes seconds, and a late answer is dropped, not acted on.
+ * Everyone else is asked one call at a time. */
 const OVERLAPPED: Partial<Record<PlayerType, number>> = { ai_decide: 2 };
 
 interface Hud {
@@ -107,11 +109,11 @@ export default function App() {
   }, [wasmAvailable, engineKind]);
 
   const gapFor = (pt: PlayerType) =>
-    gapOverride ?? (LOCAL_PLAYERS.includes(pt) ? 250 : OVERLAPPED[pt] ? 200 : 1000);
+    gapOverride ?? (OVERLAPPED[pt] ? 200 : REALTIME_PLAYERS.includes(pt) ? 250 : 1000);
   /** Players that answer in milliseconds run in realtime; the rest are slow enough that the game is
    * held still while they think, unless the Mode box says otherwise. */
   const modeFor = (pt: PlayerType): Mode =>
-    modeOverride ?? (LOCAL_PLAYERS.includes(pt) ? "realtime" : "paused");
+    modeOverride ?? (REALTIME_PLAYERS.includes(pt) ? "realtime" : "paused");
   const callsFor = (pt: PlayerType) => Math.max(1, callsOverride ?? OVERLAPPED[pt] ?? 1);
 
   const availability = (pt: PlayerType) => players.find((p) => p.player_type === pt);
